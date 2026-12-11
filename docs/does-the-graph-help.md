@@ -109,20 +109,25 @@ directions:
 | manipulation | `(cell, mask)` pairs/epoch | panel | `{12, 83}`? |
 |---|---|---|---|
 | GFS starved — shuffle arm (`trainmode=1`, job 24950004) | 74,633 | `2, 38, 225, 435, 480` | **lost** |
+| GFS starved — intact arm (`trainmode=1`, job 24944818) | 74,633 | `5, 83, 207, 225, 480` | 12 lost (and 2) |
 | GFS as-is | 4.84M | `2, 12, 83, 435, 480` | both |
-| **PERSIST fed** (`--exposure`, job 24948056) | 4.84M | `2, 12, 83, 280, 465` | **gained** |
-| PERSIST as-is | 74,633 | `2, 250, 435, 480, 481` | neither |
+| **PERSIST fed** (`--exposure`, job 24948056, post-label-fix) | 4.84M | `2, 12, 83, 280, 465` | both |
+| PERSIST as-is, **post-label-fix** (job 25507771, `persist_panel_select5_seed0.csv`) | 74,633 | `2, 12, 174, 435, 480` | **12 only → exposure adds 83** |
+| ~~PERSIST as-is, pre-label-fix~~ (compromised, `old-claude.md:944`) | 74,633 | `2, 250, 435, 480, 481` | neither |
 
 `{12, 83}` (Ptprm, A830036E02Rik) are the exact two genes the 0.5748 → 0.6321 frozen-panel gap reduces
-to. Starving GFS loses them; feeding PERSIST the same budget makes it find them. What the graph
-contributes to *selection* is not spatial information — it is that patch expansion makes a cell reappear
-in ~65 patches per epoch, each under a fresh Gumbel mask (`antelope.py:219-238`), at no extra optimizer
-cost. Mean-reduced `CrossEntropyLoss` cancels the gradient *weight* of those repeats but not the mask
-*samples*.
+to. Starving GFS loses them (both with a shuffled graph; Ptprm and Grik3 with the intact graph); feeding
+PERSIST the same budget adds A830036E02Rik. What the graph contributes to *selection* is not spatial
+information — it is that patch expansion makes a cell reappear in ~65 patches per epoch, each under a
+fresh Gumbel mask (`antelope.py:219-238`), at no extra optimizer cost. Mean-reduced `CrossEntropyLoss`
+cancels the gradient *weight* of those repeats but not the mask *samples*.
 
-> Caveat on (c): the PERSIST exposure run changed exposure **and** a label-encoding fix simultaneously.
-> The 6-minute separating control (`cd /home/donghyun.kim/persist && sbatch main.sh 5 0 "" 100`) has not
-> been run. If the label fix alone moves the panel, (c) needs rewriting — (a) and (b) are unaffected.
+> **Label-fix control — closed 2026-12-10.** The original PERSIST comparison changed exposure **and** the
+> label-encoding fix at once. The regenerated non-upsampled PERSIST panel (job 25507771, post-fix, 74,633
+> rows; `feature_ablation.md`) is that control: it already selects **Ptprm (12)** but not A830036E02Rik
+> (83). So, un-confounded, exposure buys **83** on the PERSIST side (not both genes as first read); the
+> "neither" row above was partly the label bug. The GFS side — starving the selector loses the key genes —
+> is unaffected and carries the claim. Plotted as Figure 2c in `/home/donghyun.kim/selektorFigs`.
 
 ### Root-loss (starved) runs — both graph arms, with test metrics
 

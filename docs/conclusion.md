@@ -51,16 +51,34 @@ We want to show that the genes the selector picks *with the graph* are the best 
    - So the 2-hop selector's apparent edge was **sample efficiency**, not spatial information: patch
      expansion makes each cell reappear in ~65 patches/epoch, each under a fresh Gumbel-softmax mask, which
      is what finds the good genes — destroying the graph doesn't change the panel.
+   - Confirmed by the exposure ablation (`does-the-graph-help.md` Evidence 2c; label-fix control closed
+     2026-12-10): cutting the selector to ~74,633 (cell, mask) pairs/epoch (root-only loss) loses
+     {Ptprm, A830036E02Rik} with a shuffled graph and {Grik3, Ptprm} with the intact graph; feeding
+     post-label-fix PERSIST the GFS-matched 4.84 M rows adds **A830036E02Rik** (post-fix PERSIST already
+     selects Ptprm at 74,633 rows, so on the PERSIST side exposure demonstrably buys one of the two genes).
+   - Also holds with the permutation re-drawn every epoch (5 seeds, 24/25 picks inside the intact panel) and
+     against the matched intact 2-hop selector runs (`full_2hop_seed{0-4}_nohh`: same core in 5/5 seeds).
 
 2. **With 4-hop, the selector picks a *different* and *better* panel than the 2-hop selector → it genuinely
    makes use of spatial information.**
    This is essentially our **final model**. The 4-hop complete-receptive-field selector both swaps genes
    relative to 2-hop and scores higher:
    - `deep_sample_shallow_loss.md` — abundant: 4-hop **0.7851 ± 0.0073** vs 2-hop **0.7719 ± 0.0043**
-     (Δ +0.0132, 4-hop > 2-hop on every seed), and a different panel (e.g. 4-hop picks Ptprm/Syt6 where
-     2-hop picks Rorb/Hmcn1).
+     (Δ +0.0132, 4-hop > 2-hop on every seed), and a different panel. Across the 5 seeds the robust swap
+     is **Syt6 1/5 → 5/5** (an L6 marker) with **Grik3 4/5 → 2/5** and Rorb 5/5 → 3/5; the seed-0
+     reading "4-hop picks Ptprm/Syt6 where 2-hop picks Rorb/Hmcn1" does not hold across seeds (Ptprm is
+     1/5 in both arms, Hmcn1 5/5 → 4/5). Diverse-6 shows the same kind of shift (Slc7a10 2/5 → 4/5). Where
+     the gain comes from: per-class recall on the abundant subset rises for L6 IT (+0.10) and L6 CT (+0.06).
    - `20260919_diverse6_balanced.md` — diverse family-balanced set: 4-hop **0.8322 ± 0.0122** vs 2-hop
      **0.8121 ± 0.0239** (Δ +0.0202 weighted); plus the other grouping docs (`diverse6_maxdisp`,
      `subclass_grouping_deep_sample`, …).
    - **Caveat:** this holds when a *specific set of subclasses* is kept (abundant / diverse subsets), **not**
      on the full 22-label data, where 4-hop merely ties 2-hop (memory `4hop-does-not-beat-2hop-full-data`).
+     Consistently, on full data the 4-hop selector also leaves the panel essentially unchanged (core
+     {Grik3, Ptprm, A830036E02Rik, Dscaml1} in ≥ 4/5 seeds for both selectors).
+
+---
+
+**Figures.** Publication figures for §1 and §2 live in the separate repo `/home/donghyun.kim/selektorFigs`
+(Figure 1 ↔ §1 items 1.1–1.3; Figure 2 ↔ §2 items 2.1–2.2). All F1 there is recomputed from the saved
+`test_pred.pt` files copied from `data/logs/`; see that repo's README for the run mapping.

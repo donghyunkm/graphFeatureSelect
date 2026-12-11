@@ -3,6 +3,45 @@
 _Living tracker. Update at the end of meaningful work; convert relative dates to absolute._
 _Concise chronological log — detailed write-ups live in `docs/` (see `docs/README.md`); research history in `MEMORY.md`._
 
+## Session log — 2026-12-10
+
+**Publication figures → new repo `/home/donghyun.kim/selektorFigs`.** Figure 1 ↔ `docs/conclusion.md` §1
+(one panel per item 1.1–1.3 + design schematic), Figure 2 ↔ §2 (2.1, its exposure sub-bullet, 2.2 panel /
+accuracy / all-groupings / per-class). Pipeline: `config/runs.yaml` (logical run → `data/logs` glob) →
+`copy_raw.py` (72 runs' `test_pred.pt`/`selections.csv` + the two upstream-PERSIST seed-0 result CSVs) →
+`extract.py` (all F1 / per-class recall / final panels recomputed from predictions) → `fig1_*.py`, `fig2_*.py`.
+Doc-only statistics (bootstrap CIs, paired-t / permutation P, the 0.632 self-edges bar) are transcribed in
+`data/external/stats_from_docs.csv` with sources. Style follows the Bloom (Gala et al. 2026) bioRxiv figures.
+No new training; no code changes in this repo.
+
+**Two doc corrections that fell out of plotting multi-seed data (edited `docs/conclusion.md`,
+`docs/does-the-graph-help.md`):**
+- §2.2 bullet 1 said "4-hop picks Ptprm/Syt6 where 2-hop picks Rorb/Hmcn1" — a seed-0 reading. Across 5
+  abundant seeds Ptprm is 1/5 in *both* arms; the robust depth swap is **Syt6 1/5 → 5/5, Grik3 4/5 → 2/5**
+  (Rorb 5/5 → 3/5). Rewritten.
+- Evidence 2c label-fix control **closed**: the regenerated post-fix PERSIST seed-0 panel
+  (`persist_panel_select5_seed0.csv`, 74,633 rows) already contains Ptprm but not A830036E02Rik; the fed run
+  (`..._bs64_hop2_seed42.csv`, 4.84 M rows, also post-fix) adds A830036E02Rik. So exposure buys **one** of the
+  two key genes on the PERSIST side (not both); the GFS starving results carry the claim unchanged. The pre-fix
+  PERSIST "neither" row is marked compromised.
+
+Also added: intact-graph root-loss row to the Evidence 2c table (job 24944818, panel `5,83,207,225,480`);
+`conclusion.md` now notes that on full data the 4-hop selector leaves the panel unchanged (caveat is
+consistent on both the accuracy and the panel side) and points to the figure repo.
+
+**Figure-repo additions later the same day:** Figure 3 (June-2026 panel-size sweep vs PERSIST/scGIST/SMASH,
+from the slide-19/20 source CSVs) and Supplementary Fig 1 (PERSIST vs selector panels behind Fig 1d).
+**Statistics shown on the figures = cell-level bootstrap only (user decision):** Fig 1b/c got a new
+B=10k bootstrap on the saved predictions (`selektorFigs/src/bootstrap_fig1.py`; 1b unpaired because the
+shuffled loader's test cells differ, 1c paired), Fig 2e/f switched from paired-t to the cell bootstrap
+P (all 11 groupings P<0.05, so the "ties on full data" wording was dropped), and captions no longer
+mention the t-test. This departs from the repo convention (paired t primary; the bootstrap is
+within-sample power, direction only — see MEMORY.md) — the paired-t values are recorded in
+`selektorFigs/docs/conclusion_mapping.md`. The docs in *this* repo are unchanged on that point.
+
+Open (optional): re-score the post-fix PERSIST panel `[2,12,174,435,480]` with no graph (`main_panel.sh`)
+to tighten §1.2 / Fig 1c, which still uses the pre-fix panel.
+
 ## Session log — 2026-09-27
 
 **Feature ablation (FULL DATA) — significance added to `docs/feature_ablation.md`.** The doc previously
